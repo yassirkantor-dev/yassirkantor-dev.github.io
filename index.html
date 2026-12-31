@@ -3,71 +3,889 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fisheries AI Indonesia</title>
+  <meta name="description" content="Dashboard data perikanan Indonesia, visualisasi statistik Jawa Barat, pencarian AI, dan rujukan dasar hukum kegiatan perikanan.">
+  <title>Fisheries AI Indonesia | Data & Hukum Perikanan</title>
+  <script src="./data.js" defer></script>
+  <script src="./site.js" defer></script>
   <style>
-    :root{--blue:#06384a;--teal:#087e89;--pale:#eef7f9;--ink:#17334b}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(145deg,#edf9f7,#dff1f4);color:var(--ink)}
-    .nav{display:flex;gap:8px;max-width:1120px;margin:16px auto 8px;padding:8px 10px;border-radius:12px;background:var(--teal)}
-    .nav a{display:inline-flex;align-items:center;min-height:40px;padding:9px 14px;border-radius:8px;text-decoration:none;font-weight:bold}
-    .nav .active{background:#fff;color:var(--teal)}
-    .nav .other{background:var(--blue);color:#fff}
-    main{max-width:1120px;margin:16px auto 40px;padding:0 12px}
-    .card{background:#fff;border:1px solid #dceaf0;border-radius:18px;box-shadow:0 8px 24px rgba(13,57,79,.08);overflow:hidden}
-    header{padding:28px 22px;color:#fff;background:linear-gradient(120deg,var(--blue),var(--teal),#10a09a)}
-    header h1{margin:0 0 7px}
-    header p{margin:0;line-height:1.5}
-    form{display:grid;gap:10px;padding:18px}
-    textarea,select,button{width:100%;border:1px solid #b8d5dc;border-radius:8px;padding:10px;font:inherit}
-    textarea{min-height:100px;resize:vertical}
-    button{background:var(--teal);color:#fff;border:0;font-weight:bold;cursor:pointer}
-    button:disabled{opacity:.65}
-    #status,#error{display:none;margin:0 18px 18px;padding:12px;border-radius:8px}
-    #status{background:#edf7f9}
-    #error{background:#fff1f1;border-left:4px solid #a33}
-    #result{display:none;margin:0 18px 18px;line-height:1.6}
-    #result h2,#result h3{color:var(--blue)}
-    @media(max-width:1160px){.nav{margin-left:12px;margin-right:12px}}
+    :root {
+      color-scheme: light;
+      --navy: #062b42;
+      --blue: #0b5c79;
+      --teal: #07858a;
+      --cyan: #20b8b0;
+      --gold: #f6c35b;
+      --ink: #17394c;
+      --muted: #637e8d;
+      --paper: #f0f8f9;
+      --line: #dcebee;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% 8%, #c6eeeb 0, transparent 24rem),
+        linear-gradient(180deg, #eaf6f7, var(--paper) 32rem);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    a { color: var(--teal); }
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 14px;
+      background: #062b42ed;
+      backdrop-filter: blur(12px);
+    }
+    .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .nav a:hover, .nav a:focus-visible { background: #ffffff24; }
+    .nav a.active { color: var(--navy); background: var(--gold); }
+    .nav-group { position: relative; display: flex; align-items: center; }
+    .nav-group summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      list-style: none;
+    }
+    .nav-group summary::-webkit-details-marker { display: none; }
+    .nav-group summary::after { content: "+"; color: var(--gold); }
+    .nav-group[open] summary::after { content: "-"; }
+    .nav-group summary:hover, .nav-group summary:focus-visible { background: #ffffff24; }
+    .nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      z-index: 10;
+      display: none;
+      width: 250px;
+      max-width: calc(100vw - 28px);
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 14px 34px #062b4233;
+    }
+    .nav-group[open] .nav-menu { display: grid; gap: 3px; }
+    .nav-menu strong { padding: 8px 10px 3px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .nav .nav-menu a { width: 100%; min-height: 36px; padding: 8px 10px; border-radius: 8px; color: var(--navy); font-size: 13px; }
+    .nav .nav-menu a:hover, .nav .nav-menu a:focus-visible { background: #e8f5f5; }
+    main { width: min(1180px, calc(100% - 28px)); margin: 24px auto 56px; }
+    section[id] { scroll-margin-top: 86px; }
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      align-items: center;
+      gap: 20px;
+      min-height: 300px;
+      padding: 34px;
+      overflow: hidden;
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(120deg, #062b42, #087d88 62%, #18aaa4);
+      box-shadow: 0 20px 45px #06384924;
+    }
+    .hero::before, .hero::after {
+      position: absolute;
+      content: "";
+      border: 1px solid #ffffff2c;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero::before { width: 440px; height: 440px; right: 110px; top: -300px; box-shadow: 0 0 0 42px #ffffff0c, 0 0 0 84px #ffffff0a; }
+    .hero::after { width: 220px; height: 220px; right: -80px; bottom: -140px; }
+    .eyebrow { margin: 0 0 10px; color: #bdeee8; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { max-width: 740px; margin: 0 0 12px; font-size: clamp(34px, 6vw, 58px); line-height: 1.02; }
+    .hero p { max-width: 720px; margin: 0; color: #e5fbf8; font-size: 17px; line-height: 1.65; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .hero-tags span { padding: 7px 11px; border: 1px solid #ffffff55; border-radius: 999px; background: #ffffff14; font-size: 12px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .hero-actions a { display: inline-flex; align-items: center; min-height: 42px; padding: 10px 14px; border: 1px solid #ffffff5c; border-radius: 11px; color: #fff; background: #ffffff14; font-size: 13px; font-weight: 800; text-decoration: none; }
+    .hero-actions a.support { border-color: var(--gold); color: var(--navy); background: var(--gold); }
+    .hero-actions a:hover, .hero-actions a:focus-visible { filter: brightness(1.07); }
+    .hero-logo { position: relative; z-index: 1; width: 245px; height: 245px; object-fit: contain; filter: drop-shadow(0 14px 18px #001c2866); animation: float 4.5s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-8px) rotate(1deg); } }
+    .feature-post { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 18px; margin: 16px 0; padding: 20px 24px; background: linear-gradient(120deg, #fff, #e7f6f5); }
+    .feature-post .post-label { margin: 0 0 7px; color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .feature-post h2 { margin: 0 0 8px; color: var(--navy); font-size: clamp(20px, 3vw, 27px); }
+    .feature-post p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .post-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .post-actions a { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--navy); background: #fff; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .post-actions a:hover, .post-actions a:focus-visible { border-color: var(--teal); background: #f2fbfa; }
+    .post-mascot { width: 140px; height: 140px; object-fit: contain; filter: drop-shadow(0 8px 12px #062b4220); animation: float 5.5s ease-in-out infinite; }
+    .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 17px; color: #eafff4; font-size: 13px; }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+    .live.ready .live-dot { background: #65efaa; box-shadow: 0 0 0 4px #65efaa2b; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+    .database-metrics { grid-template-columns: repeat(3, 1fr); margin: 12px 0; }
+    .metric, .card { min-width: 0; border: 1px solid var(--line); border-radius: 19px; background: var(--white); box-shadow: 0 8px 24px #12364a0c; }
+    .metric { position: relative; min-height: 108px; padding: 17px 18px; overflow: hidden; }
+    .metric::after { position: absolute; right: -22px; bottom: -32px; width: 86px; height: 86px; border-radius: 50%; background: #20b8b01b; content: ""; }
+    .metric b { display: block; margin-bottom: 5px; color: var(--teal); font-size: clamp(22px, 3vw, 30px); }
+    .metric span { color: var(--muted); font-size: 13px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 30px 2px 12px; }
+    .section-head h2 { margin: 0; color: var(--navy); font-size: clamp(22px, 3vw, 30px); }
+    .section-head p { max-width: 560px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .85fr); gap: 14px; }
+    .card { padding: 20px; }
+    .card h2, .card h3 { margin: 0 0 7px; color: var(--navy); }
+    .card h2 { font-size: 19px; }
+    .card h3 { font-size: 16px; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .chart { display: block; width: 100%; height: auto; min-height: 220px; overflow: visible; }
+    .chart text { fill: var(--muted); font-family: inherit; font-size: 12px; }
+    .chart .axis { stroke: #dcebee; stroke-width: 1; }
+    .chart .series-a { fill: var(--teal); stroke: var(--teal); }
+    .chart .series-b { fill: var(--gold); stroke: var(--gold); }
+    .chart .line-a { fill: none; stroke: var(--blue); stroke-width: 3; }
+    .chart .point-a { fill: #fff; stroke: var(--blue); stroke-width: 3; }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--teal); }
+    .legend .gold { background: var(--gold); }
+    .donut-row { display: grid; grid-template-columns: 180px 1fr; align-items: center; gap: 18px; min-height: 220px; }
+    .donut {
+      display: grid;
+      width: 170px;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--teal) 0 94%, var(--gold) 94% 100%);
+    }
+    .donut::before { width: 112px; aspect-ratio: 1; border-radius: 50%; background: #fff; content: ""; }
+    .donut-label { position: absolute; text-align: center; color: var(--navy); font-size: 13px; font-weight: 800; }
+    .donut-wrap { position: relative; display: grid; place-items: center; }
+    .donut-key { display: grid; gap: 13px; }
+    .donut-key div { display: grid; grid-template-columns: 12px 1fr; gap: 8px; align-items: start; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .donut-key i { width: 11px; height: 11px; margin-top: 3px; border-radius: 3px; background: var(--teal); }
+    .donut-key i.gold { background: var(--gold); }
+    .donut-key b { display: block; color: var(--ink); }
+    .insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .insight { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, #fff, #f4fbfb); }
+    .insight .label { color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .insight p { margin: 8px 0 0; color: var(--ink); font-size: 14px; line-height: 1.6; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; }
+    .table-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #e8f0f2; white-space: nowrap; }
+    th { color: #456472; background: #f1f8f9; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f5fbfb; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .note { margin: 12px 0 0; padding: 12px 14px; border-left: 4px solid var(--gold); border-radius: 9px; background: #fff8e8; color: #594a26; font-size: 12px; line-height: 1.55; }
+    .law-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .law-card { padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .law-card .law-type { color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .law-card h3 { margin: 8px 0; color: var(--navy); font-size: 16px; line-height: 1.4; }
+    .law-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .law-card a { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .law-card a:hover { text-decoration: underline; }
+    .topic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .topic-card { position: relative; overflow: hidden; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(150deg, #fff, #eef9f8); }
+    .topic-card::after { position: absolute; right: -20px; bottom: -24px; width: 78px; height: 78px; border-radius: 50%; background: #20b8b018; content: ""; }
+    .topic-type { color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .topic-card h3 { margin: 8px 0; color: var(--navy); font-size: 16px; }
+    .topic-card p { min-height: 78px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .topic-card a { display: inline-block; position: relative; z-index: 1; margin-top: 12px; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .nav-menu-status { grid-column: 1 / -1; margin: 4px 8px 6px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .nav-menu-status[data-state="error"] { color: #8b5b19; }
+    .activity-table td { white-space: normal; min-width: 150px; line-height: 1.5; }
+    .search-card { color: #fff; background: linear-gradient(130deg, #062b42, #075d70); }
+    .search-card h2 { color: #fff; }
+    .search-card .sub { color: #cde2e6; }
+    form { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 10px; }
+    textarea, select, button { width: 100%; min-height: 44px; border: 1px solid #c1d8dd; border-radius: 10px; padding: 11px 12px; font: inherit; }
+    textarea { grid-row: span 2; min-height: 100px; resize: vertical; }
+    button { border: 0; color: var(--navy); background: var(--gold); font-weight: 800; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    #status, #error, #result { display: none; margin-top: 14px; padding: 13px; border-radius: 10px; line-height: 1.6; }
+    #status { color: #dff7f4; background: #ffffff13; }
+    #error { color: #7e2424; background: #fff1f1; }
+    #result { color: var(--ink); background: #fff; }
+    #result h2, #result h3 { color: var(--navy); }
+    #result a { overflow-wrap: anywhere; }
+    .sources { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; }
+    .sources a { display: block; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--teal); font-size: 13px; font-weight: 800; text-decoration: none; }
+    .sources span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 400; }
+    footer { padding: 20px 10px; color: var(--muted); text-align: center; font-size: 12px; line-height: 1.6; }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr 180px; padding: 25px; }
+      .hero-logo { width: 175px; height: 175px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .database-metrics { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .table-grid { grid-template-columns: minmax(0, 1fr); }
+      .law-grid { grid-template-columns: repeat(2, 1fr); }
+      .topic-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      main { width: min(1180px, calc(100% - 20px)); margin-top: 12px; }
+      .nav { justify-content: flex-start; overflow: visible; flex-wrap: wrap; }
+      .nav a { flex: 0 0 auto; padding: 8px 11px; font-size: 12px; }
+      .nav-group { flex: 0 0 auto; }
+      .nav-group summary { min-height: 38px; padding: 8px 11px; font-size: 12px; }
+      .nav-group[open] { flex-basis: 100%; }
+      .nav-group[open] .nav-menu { position: static; width: 100%; max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); box-shadow: none; }
+      .nav-menu strong { grid-column: 1 / -1; }
+      .hero { grid-template-columns: 1fr; text-align: center; padding: 23px 18px; }
+      .hero-logo { grid-row: 1; width: 135px; height: 135px; margin: 0 auto; }
+      .hero-tags, .hero-actions, .live { justify-content: center; }
+      .feature-post { grid-template-columns: 1fr; padding: 18px; }
+      .post-mascot { grid-row: 1; width: 100px; height: 100px; margin: 0 auto; }
+      .post-actions { justify-content: center; }
+      .metrics { gap: 8px; }
+      .metric { min-height: 96px; padding: 13px; }
+      .metric b { font-size: 21px; }
+      .card { padding: 16px; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 7px; }
+      .insights, .law-grid { grid-template-columns: 1fr; }
+      .topic-grid { grid-template-columns: 1fr; }
+      .database-metrics { grid-template-columns: 1fr; }
+      .donut-row { grid-template-columns: 1fr; justify-items: center; padding: 12px 0; }
+      .donut-key { width: 100%; }
+      form { grid-template-columns: 1fr; }
+      textarea { grid-row: auto; }
+      .sources { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
   </style>
 </head>
 <body>
-  <nav class="nav">
-    <a class="active" href="./">Mesin Pencari</a>
-    <a class="other" href="./dashboard.html">Dashboard Data Visual</a>
+  <nav class="nav" aria-label="Navigasi utama">
+    <a class="active" href="./">Beranda</a>
+    <details class="nav-group" open>
+      <summary>Kelompok Data</summary>
+      <div class="nav-menu">
+        <strong>Statistik perikanan</strong>
+        <a href="#data">Ringkasan statistik</a>
+        <a href="#produksi">Produksi</a>
+        <a href="#nilai">Nilai produksi</a>
+        <a href="#nelayan">Nelayan</a>
+        <a href="#wilayah">Wilayah</a>
+        <strong>Data &amp; rujukan</strong>
+        <a href="#database">Data database</a>
+        <a href="#hukum">Dasar hukum</a>
+        <a href="#lainnya">Sumber lainnya</a>
+        <p class="nav-menu-status" data-menu-status role="status" aria-live="polite">Menghubungkan menu ke database...</p>
+      </div>
+    </details>
+    <a href="#pencarian">Pencarian AI</a>
+    <a href="#postingan">Postingan</a>
+    <a href="./dashboard.html">Dashboard</a>
+    <a href="./forum.html">Forum</a>
   </nav>
   <main>
-    <section class="card">
-      <header>
-        <h1>Fisheries AI Indonesia</h1>
-        <p>Pencarian data perikanan, regulasi, penelitian, dan sumber resmi.</p>
-      </header>
-      <form id="search-form">
-        <textarea id="question" maxlength="1000" required placeholder="Contoh: Data perikanan tangkap Jawa Barat dan dasar hukumnya"></textarea>
-        <select id="region" aria-label="Wilayah">
-          <option value="indonesia">Nasional Indonesia</option>
-          <option value="jawa_barat">Provinsi Jawa Barat</option>
-          <option value="kabupaten_kota_jawa_barat">Kabupaten/Kota Jawa Barat</option>
-          <option value="international">Internasional</option>
-        </select>
-        <button id="submit" type="submit">Cari dengan AI</button>
-      </form>
-      <div id="status">Mencari data dan menyusun jawaban...</div>
-      <div id="error" role="alert"></div>
-      <section id="result" aria-live="polite"></section>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Data perikanan Indonesia • Jawa Barat</p>
+        <h1>Fisheries AI<br>Data & Insight</h1>
+        <p>Ringkasan produksi, nilai ekonomi, nelayan, serta dasar hukum untuk memahami kegiatan perikanan. Telusuri angka dan sumbernya sebelum mengambil keputusan.</p>
+        <div class="hero-tags"><span>Statistik BPS & KKP</span><span>Visual interaktif</span><span>Rujukan hukum resmi</span></div>
+        <div class="hero-actions">
+          <a class="support" href="https://fisheries-ai.my.id/saweria/">Dukung Fisheries AI di Saweria ↗</a>
+          <a href="#data">Jelajahi data</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffisheries-ai.my.id%2F" target="_blank" rel="noopener noreferrer">Bagikan di Facebook ↗</a>
+          <a href="https://discord.gg/rvCpTqZzB" target="_blank" rel="noopener noreferrer">Gabung Discord ↗</a>
+        </div>
+        <div id="data-status" class="live"><i class="live-dot"></i><span>Memuat data publik...</span></div>
+      </div>
+      <img class="hero-logo" src="./assets/bang-ikan.png" alt="Maskot Bang Ikan">
+    </header>
+
+    <article id="postingan" class="feature-post card" aria-labelledby="post-title">
+      <div>
+        <p class="post-label">Postingan terbaru • Data perikanan</p>
+        <h2 id="post-title">Membaca statistik perikanan Jawa Barat</h2>
+        <p>Telusuri produksi laut dan perairan umum, nilai produksi, jumlah nelayan, serta rincian kabupaten/kota melalui grafik, diagram, dan tabel bersumber. Setiap angka ditampilkan bersama tahun dan keterangan sumbernya.</p>
+        <div class="post-actions">
+          <a href="#data">Buka statistik</a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffisheries-ai.my.id%2F" target="_blank" rel="noopener noreferrer">Bagikan postingan</a>
+          <a href="https://discord.gg/rvCpTqZzB" target="_blank" rel="noopener noreferrer">Diskusikan di Discord</a>
+        </div>
+      </div>
+      <img class="post-mascot" src="./assets/bang-ikan.png" alt="Bang Ikan mengajak membaca data perikanan">
+    </article>
+
+    <section id="metrics" class="metrics" aria-label="Indikator utama"></section>
+
+    <section id="database">
+      <div class="section-head">
+        <h2>Data tervalidasi dari database</h2>
+        <p>Ringkasan, observasi, dan dataset dimuat langsung dari layanan publik; data yang ditampilkan telah melalui validasi.</p>
+      </div>
+      <section class="card">
+        <p id="database-status" class="sub" role="status" aria-live="polite">Menghubungkan ke database...</p>
+        <div id="database-metrics" class="metrics database-metrics" aria-label="Ringkasan database"></div>
+        <h3>Observasi terbaru</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tahun</th><th>Indikator</th><th>Wilayah</th><th class="num">Nilai</th><th>Satuan</th><th>Sumber</th></tr></thead>
+            <tbody id="database-observations"></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:18px">Dataset tervalidasi terbaru</h3>
+        <ul id="database-datasets" class="source-list"></ul>
+        <p id="database-report" class="note"></p>
+      </section>
+    </section>
+
+    <section id="bidang-perikanan">
+      <div class="section-head">
+        <h2>Jelajahi bidang perikanan</h2>
+        <p>Topik dan rujukan sektor tersimpan di database; pilih bidang untuk membuka sumber resmi terkait.</p>
+      </div>
+      <div id="topic-grid" class="topic-grid">
+        <article id="topik-tangkap" class="topic-card">
+          <span class="topic-type">Bidang perikanan</span><h3>Perikanan tangkap</h3>
+          <p>Telusuri data dan informasi penangkapan ikan. Periksa sumber, wilayah, periode, serta cakupan pencatatannya.</p>
+          <a href="https://kkp.go.id/" target="_blank" rel="noopener noreferrer">Buka sumber KKP ↗</a>
+        </article>
+        <article id="topik-budidaya" class="topic-card">
+          <span class="topic-type">Bidang perikanan</span><h3>Budidaya perikanan</h3>
+          <p>Informasi budidaya meliputi komoditas, lokasi, sarana, kesehatan ikan, dan praktik pengelolaan.</p>
+          <a href="https://kkp.go.id/djpb" target="_blank" rel="noopener noreferrer">Buka sumber KKP ↗</a>
+        </article>
+        <article id="topik-pengolahan" class="topic-card">
+          <span class="topic-type">Bidang perikanan</span><h3>Pengolahan dan pemasaran</h3>
+          <p>Kenali informasi pengolahan hasil, mutu, keamanan pangan, distribusi, dan pemasaran.</p>
+          <a href="https://kkp.go.id/djpdspkp" target="_blank" rel="noopener noreferrer">Buka sumber KKP ↗</a>
+        </article>
+        <article id="topik-konservasi" class="topic-card">
+          <span class="topic-type">Bidang perikanan</span><h3>Konservasi sumber daya</h3>
+          <p>Rujukan untuk memahami perlindungan ekosistem, habitat, dan sumber daya ikan.</p>
+          <a href="https://kkp.go.id/djprl" target="_blank" rel="noopener noreferrer">Buka sumber KKP ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="section-head">
+        <h2>Gambaran statistik</h2>
+        <p>Seri yang tersedia saat ini mencakup produksi Jawa Barat pada 2021 dan 2024, jumlah nelayan laut 2019–2024, serta rincian kabupaten/kota tahun 2021.</p>
+      </div>
+      <div class="dashboard-grid">
+        <section id="produksi" class="card">
+          <h2>Produksi perikanan</h2>
+          <p class="sub">Laut dan perairan umum daratan, ribu ton. Pilihan tahun mengikuti publikasi sumber.</p>
+          <svg id="production-chart" class="chart" viewBox="0 0 720 280" role="img" aria-label="Grafik perbandingan produksi perikanan Jawa Barat"></svg>
+          <div class="legend"><span><i></i>Perikanan laut</span><span><i class="gold"></i>Perairan umum daratan</span></div>
+        </section>
+        <section class="card">
+          <h2>Komposisi produksi terbaru</h2>
+          <p id="composition-caption" class="sub">Porsi produksi laut dan perairan umum daratan pada tahun terbaru yang tersedia.</p>
+          <div class="donut-row">
+            <div class="donut-wrap">
+              <div id="composition-chart" class="donut" role="img" aria-label="Diagram komposisi produksi perikanan"></div>
+              <span id="donut-label" class="donut-label"></span>
+            </div>
+            <div id="composition-legend" class="donut-key"></div>
+          </div>
+        </section>
+        <section id="nelayan" class="card">
+          <h2>Jumlah nelayan laut</h2>
+          <p class="sub">Jumlah nelayan perikanan tangkap di laut, Jawa Barat (orang).</p>
+          <svg id="fishers-chart" class="chart" viewBox="0 0 720 280" role="img" aria-label="Grafik jumlah nelayan laut di Jawa Barat"></svg>
+        </section>
+        <section class="card">
+          <h2>Ringkasan temuan</h2>
+          <p class="sub">Narasi dihitung dari data publik yang dimuat pada halaman ini.</p>
+          <div class="insights" style="grid-template-columns:1fr">
+            <article class="insight"><span class="label">Produksi</span><p id="production-story">Menyiapkan ringkasan produksi...</p></article>
+            <article class="insight"><span class="label">Komposisi</span><p id="composition-story">Menyiapkan ringkasan komposisi...</p></article>
+            <article class="insight"><span class="label">Nelayan</span><p id="fishers-story">Menyiapkan ringkasan nelayan...</p></article>
+          </div>
+        </section>
+      </div>
+
+      <div class="table-grid">
+        <section id="nilai" class="card">
+          <h2>Ringkasan produksi per tahun</h2>
+          <p class="sub">Volume dalam ton; nilai produksi dalam triliun rupiah.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tahun</th><th class="num">Laut (ton)</th><th class="num">Perairan umum (ton)</th><th class="num">Total (ton)</th><th class="num">Nilai (Rp T)</th></tr></thead>
+              <tbody id="production-rows"><tr><td colspan="5">Memuat data...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Jumlah nelayan laut</h2>
+          <p class="sub">Jawa Barat, menurut tahun pada sumber KKP.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tahun</th><th class="num">Nelayan (orang)</th></tr></thead>
+              <tbody id="fishers-rows"><tr><td colspan="2">Memuat data...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="section-head">
+        <h2>Tabel produksi kabupaten/kota</h2>
+        <p>Sepuluh wilayah dengan volume gabungan laut dan perairan umum daratan tertinggi pada data 2021.</p>
+      </div>
+      <section id="wilayah" class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Wilayah</th><th class="num">Laut (ton)</th><th class="num">Perairan umum (ton)</th><th class="num">Total (ton)</th></tr></thead>
+            <tbody id="district-rows"><tr><td colspan="4">Memuat data...</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note">Angka adalah volume yang tercatat pada sumber untuk tahun 2021; nilai 0 pada tabel tidak selalu berarti tidak ada kegiatan, dan dapat mencerminkan cakupan atau metode pencatatan sumber.</p>
+      </section>
+    </section>
+
+    <section id="hukum">
+      <div class="section-head">
+        <h2>Dasar hukum kegiatan perikanan</h2>
+        <p>Rujukan awal untuk memahami kerangka perikanan, perlindungan pelaku usaha, penyelenggaraan sektor, dan perizinan berbasis risiko.</p>
+      </div>
+      <div class="law-grid" data-law-content>
+        <article class="law-card">
+          <span class="law-type">Undang-undang • 2004</span>
+          <h3>UU No. 31 Tahun 2004 tentang Perikanan</h3>
+          <p>Kerangka umum pengelolaan sumber daya ikan, usaha perikanan, pengawasan, dan ketentuan terkait.</p>
+          <a href="https://peraturan.go.id/id/uu-no-31-tahun-2004" target="_blank" rel="noopener noreferrer">Buka naskah resmi ↗</a>
+        </article>
+        <article class="law-card">
+          <span class="law-type">Undang-undang • 2009</span>
+          <h3>UU No. 45 Tahun 2009</h3>
+          <p>Perubahan atas UU No. 31 Tahun 2004; baca bersama undang-undang perikanan dan perubahan berikutnya.</p>
+          <a href="https://peraturan.go.id/id/uu-no-45-tahun-2009" target="_blank" rel="noopener noreferrer">Buka naskah resmi ↗</a>
+        </article>
+        <article class="law-card">
+          <span class="law-type">Undang-undang • 2016</span>
+          <h3>UU No. 7 Tahun 2016</h3>
+          <p>Perlindungan dan pemberdayaan nelayan, pembudi daya ikan, dan petambak garam.</p>
+          <a href="https://peraturan.go.id/id/uu-no-7-tahun-2016" target="_blank" rel="noopener noreferrer">Buka naskah resmi ↗</a>
+        </article>
+        <article class="law-card">
+          <span class="law-type">Peraturan pemerintah • 2021</span>
+          <h3>PP No. 27 Tahun 2021</h3>
+          <p>Mengatur penyelenggaraan bidang kelautan dan perikanan serta menjadi rujukan untuk aturan pelaksana sektor.</p>
+          <a href="https://peraturan.go.id/id/pp-no-27-tahun-2021" target="_blank" rel="noopener noreferrer">Buka naskah resmi ↗</a>
+        </article>
+        <article class="law-card">
+          <span class="law-type">Undang-undang • 2023</span>
+          <h3>UU No. 6 Tahun 2023 tentang Cipta Kerja</h3>
+          <p>Menetapkan Perppu No. 2 Tahun 2022 menjadi undang-undang; periksa perubahan pasal dan aturan pelaksananya.</p>
+          <a href="https://peraturan.go.id/id/uu-no-6-tahun-2023" target="_blank" rel="noopener noreferrer">Buka naskah resmi ↗</a>
+        </article>
+        <article class="law-card">
+          <span class="law-type">Peraturan pemerintah • 2025</span>
+          <h3>PP No. 28 Tahun 2025</h3>
+          <p>Penyelenggaraan perizinan berusaha berbasis risiko; peraturan ini mencabut PP No. 5 Tahun 2021.</p>
+          <a href="https://peraturan.go.id/id/pp-no-28-tahun-2025" target="_blank" rel="noopener noreferrer">Buka naskah resmi ↗</a>
+        </article>
+      </div>
+      <div class="section-head">
+        <h2>Hal dasar yang perlu diperiksa</h2>
+        <p>Persyaratan rinci bergantung pada lokasi, skala, jenis kegiatan, komoditas, alat, kapal, dan ketentuan teknis yang berlaku.</p>
+      </div>
+      <section class="card">
+        <div class="table-wrap">
+          <table class="activity-table">
+            <thead><tr><th>Kegiatan</th><th>Pemeriksaan awal</th><th>Rujukan awal</th></tr></thead>
+            <tbody>
+              <tr><td>Penangkapan ikan</td><td>Pastikan lokasi/WPPNRI (Wilayah Pengelolaan Perikanan Negara Republik Indonesia), alat dan kapal, perizinan, serta ketentuan jenis dan jumlah tangkapan yang berlaku.</td><td><a href="https://peraturan.go.id/id/uu-no-31-tahun-2004" target="_blank" rel="noopener noreferrer">UU 31/2004</a>; <a href="https://peraturan.go.id/id/pp-no-27-tahun-2021" target="_blank" rel="noopener noreferrer">PP 27/2021</a>; <a href="https://peraturan.go.id/id/pp-no-28-tahun-2025" target="_blank" rel="noopener noreferrer">PP 28/2025</a></td></tr>
+              <tr><td>Pembudidayaan ikan</td><td>Periksa kesesuaian lokasi, perizinan dan standar usaha, kesehatan ikan, serta pengelolaan lingkungan sesuai jenis budidaya.</td><td><a href="https://peraturan.go.id/id/pp-no-27-tahun-2021" target="_blank" rel="noopener noreferrer">PP 27/2021</a>; <a href="https://peraturan.go.id/id/pp-no-28-tahun-2025" target="_blank" rel="noopener noreferrer">PP 28/2025</a>; <a href="https://peraturan.go.id/id/uu-no-7-tahun-2016" target="_blank" rel="noopener noreferrer">UU 7/2016</a></td></tr>
+              <tr><td>Pengolahan dan distribusi</td><td>Periksa izin fasilitas/produk, persyaratan mutu dan keamanan pangan, serta ketertelusuran sesuai rantai usaha.</td><td><a href="https://peraturan.go.id/id/pp-no-27-tahun-2021" target="_blank" rel="noopener noreferrer">PP 27/2021</a>; <a href="https://peraturan.go.id/id/pp-no-28-tahun-2025" target="_blank" rel="noopener noreferrer">PP 28/2025</a></td></tr>
+              <tr><td>Perlindungan pelaku perikanan</td><td>Telusuri ketentuan perlindungan dan pemberdayaan yang relevan untuk nelayan dan pembudi daya ikan.</td><td><a href="https://peraturan.go.id/id/uu-no-7-tahun-2016" target="_blank" rel="noopener noreferrer">UU 7/2016</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Ringkasan ini bersifat informasi umum, bukan nasihat hukum atau daftar izin lengkap. Periksa naskah konsolidasi, aturan teknis terbaru KKP, ketentuan daerah, serta persyaratan OSS/instansi berwenang sebelum memulai kegiatan.</p>
+      </section>
+    </section>
+
+    <section id="pencarian">
+      <div class="section-head">
+        <h2>Pencarian data dengan AI</h2>
+        <p>Tanyakan data, sumber, regulasi, atau analisis perikanan. Jawaban AI perlu diperiksa kembali pada sumber yang dicantumkan.</p>
+      </div>
+      <section class="card search-card">
+        <h2>Tanyakan sesuatu tentang perikanan</h2>
+        <p class="sub">Pencarian meneruskan pertanyaan ke layanan Fisheries AI.</p>
+        <form id="search-form">
+          <textarea id="question" maxlength="1000" required placeholder="Contoh: Apa yang perlu diperiksa sebelum menjalankan usaha perikanan tangkap?"></textarea>
+          <select id="region" aria-label="Wilayah">
+            <option value="indonesia">Nasional Indonesia</option>
+            <option value="jawa_barat">Provinsi Jawa Barat</option>
+            <option value="kabupaten_kota_jawa_barat">Kabupaten/Kota Jawa Barat</option>
+            <option value="international">Internasional</option>
+          </select>
+          <button id="submit" type="submit">Cari dengan AI</button>
+        </form>
+        <div id="status" role="status">Mencari data dan menyusun jawaban...</div>
+        <div id="error" role="alert"></div>
+        <section id="result" aria-live="polite"></section>
+      </section>
+    </section>
+
+    <section id="lainnya">
+      <div class="section-head"><h2>Data lainnya & sumber resmi</h2></div>
+      <div class="sources">
+        <a href="https://jabar.bps.go.id/" target="_blank" rel="noopener noreferrer">Badan Pusat Statistik Jawa Barat<span>Statistik produksi dan wilayah</span></a>
+        <a href="https://data.kkp.go.id/" target="_blank" rel="noopener noreferrer">Portal Data Kementerian Kelautan dan Perikanan<span>Data publik sektor kelautan dan perikanan</span></a>
+        <a href="https://peraturan.go.id/" target="_blank" rel="noopener noreferrer">Portal Peraturan Perundang-undangan<span>Naskah dan metadata peraturan resmi</span></a>
+        <a href="./forum.html">Forum komunitas<span>Diskusi data, riset, budidaya, tangkap, dan konservasi</span></a>
+      </div>
     </section>
   </main>
+  <footer>Fisheries AI • Statistik historis dan data tervalidasi database • Data bukan informasi waktu nyata • <a href="./forum.html">Forum</a></footer>
   <script>
-    const API_BASE = "https://fisheries-ai.my.id";
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    function number(value, digits) {
+      return new Intl.NumberFormat("id-ID", {maximumFractionDigits: digits || 0}).format(Number(value) || 0);
+    }
+
+    function svgNode(name, attrs, text) {
+      const node = document.createElementNS(svgNS, name);
+      Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, String(value)));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function chartText(svg, x, y, text, anchor) {
+      svg.appendChild(svgNode("text", {x, y, "text-anchor": anchor || "end"}, text));
+    }
+
+    function drawProduction(rows) {
+      const svg = document.getElementById("production-chart");
+      svg.replaceChildren();
+      const width = 720, height = 280, left = 70, right = 15, top = 16, bottom = 48;
+      const plotHeight = height - top - bottom, plotWidth = width - left - right;
+      const values = rows.flatMap(row => [Number(row.marine_volume_kg) / 1000000, Number(row.inland_volume_kg) / 1000000]);
+      const max = Math.ceil(Math.max(...values, 1) / 50) * 50;
+      for (let step = 0; step <= 4; step++) {
+        const value = max * (4 - step) / 4;
+        const y = top + plotHeight * step / 4;
+        svg.appendChild(svgNode("line", {x1: left, y1: y, x2: width - right, y2: y, class: "axis"}));
+        chartText(svg, left - 9, y + 4, number(value, 0));
+      }
+      const slot = plotWidth / rows.length;
+      rows.forEach((row, index) => {
+        const series = [Number(row.marine_volume_kg) / 1000000, Number(row.inland_volume_kg) / 1000000];
+        series.forEach((value, seriesIndex) => {
+          const barWidth = Math.min(74, slot * .25);
+          const x = left + slot * index + slot / 2 + (seriesIndex ? 4 : -barWidth - 4);
+          const barHeight = plotHeight * value / max;
+          svg.appendChild(svgNode("rect", {
+            x, y: top + plotHeight - barHeight, width: barWidth, height: barHeight,
+            rx: 5, class: seriesIndex ? "series-b" : "series-a"
+          }));
+        });
+        chartText(svg, left + slot * (index + .5), height - 13, row.year, "middle");
+      });
+      svg.setAttribute("aria-label", "Produksi laut dan perairan umum daratan Jawa Barat pada " + rows.map(row => row.year).join(" dan ") + ", dalam ribu ton");
+    }
+
+    function drawFishers(rows) {
+      const svg = document.getElementById("fishers-chart");
+      svg.replaceChildren();
+      const width = 720, height = 280, left = 70, right = 15, top = 16, bottom = 44;
+      const plotHeight = height - top - bottom, plotWidth = width - left - right;
+      const values = rows.map(row => Number(row.value));
+      const minimum = Math.floor(Math.min(...values) / 20000) * 20000;
+      const maximum = Math.ceil(Math.max(...values) / 20000) * 20000;
+      const range = Math.max(maximum - minimum, 1);
+      for (let step = 0; step <= 4; step++) {
+        const value = maximum - range * step / 4;
+        const y = top + plotHeight * step / 4;
+        svg.appendChild(svgNode("line", {x1: left, y1: y, x2: width - right, y2: y, class: "axis"}));
+        chartText(svg, left - 9, y + 4, number(value, 0));
+      }
+      const points = rows.map((row, index) => {
+        const x = left + index * plotWidth / Math.max(rows.length - 1, 1);
+        const y = top + plotHeight * (maximum - Number(row.value)) / range;
+        return {x, y, row};
+      });
+      svg.appendChild(svgNode("polyline", {points: points.map(point => point.x + "," + point.y).join(" "), class: "line-a"}));
+      points.forEach(({x, y, row}) => {
+        svg.appendChild(svgNode("circle", {cx: x, cy: y, r: 5, class: "point-a"}));
+        chartText(svg, x, height - 12, row.observation_year, "middle");
+      });
+      svg.setAttribute("aria-label", "Jumlah nelayan laut Jawa Barat " + rows.map(row => row.observation_year + ": " + number(row.value)).join("; "));
+    }
+
+    function addCell(row, text, className) {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      if (className) cell.className = className;
+      row.appendChild(cell);
+    }
+
+    function renderData(data) {
+      const status = document.getElementById("data-status");
+      if (!data || !Array.isArray(data.production) || !data.production.length || !Array.isArray(data.fishers) || !Array.isArray(data.district)) {
+        status.querySelector("span").textContent = "Data publik gagal dimuat. Periksa file data.js.";
+        return;
+      }
+      const production = [...data.production].sort((a, b) => Number(a.year) - Number(b.year));
+      const fishers = [...data.fishers].sort((a, b) => Number(a.observation_year) - Number(b.observation_year));
+      const latest = production[production.length - 1];
+      const latestFishers = fishers[fishers.length - 1];
+      const marine = Number(latest.marine_volume_kg) / 1000;
+      const inland = Number(latest.inland_volume_kg) / 1000;
+      const total = Number(latest.total_volume_kg) / 1000;
+      const marineShare = total ? marine / total * 100 : 0;
+      const totalValueTrillion = Number(latest.total_value_rp) / 1e12;
+      const metrics = [
+        [number(total, 1) + " ton", "produksi tercatat " + latest.year],
+        ["Rp " + number(totalValueTrillion, 2) + " T", "nilai produksi " + latest.year],
+        [number(latestFishers.value), "nelayan laut tercatat " + latestFishers.observation_year],
+        [number(new Set(data.district.map(row => row.region_code)).size), "kabupaten/kota • 2021"]
+      ];
+      const metricsNode = document.getElementById("metrics");
+      metricsNode.replaceChildren();
+      metrics.forEach(([value, label]) => {
+        const item = document.createElement("article");
+        item.className = "metric";
+        const strong = document.createElement("b");
+        strong.textContent = value;
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        item.append(strong, caption);
+        metricsNode.appendChild(item);
+      });
+
+      drawProduction(production);
+      drawFishers(fishers);
+      const productionRows = document.getElementById("production-rows");
+      productionRows.replaceChildren();
+      production.forEach(item => {
+        const row = document.createElement("tr");
+        addCell(row, item.year);
+        addCell(row, number(Number(item.marine_volume_kg) / 1000), "num");
+        addCell(row, number(Number(item.inland_volume_kg) / 1000), "num");
+        addCell(row, number(Number(item.total_volume_kg) / 1000), "num");
+        addCell(row, number(Number(item.total_value_rp) / 1e12, 2), "num");
+        productionRows.appendChild(row);
+      });
+      const fishersRows = document.getElementById("fishers-rows");
+      fishersRows.replaceChildren();
+      fishers.forEach(item => {
+        const row = document.createElement("tr");
+        addCell(row, item.observation_year);
+        addCell(row, number(item.value), "num");
+        fishersRows.appendChild(row);
+      });
+      const inlandShare = total ? inland / total * 100 : 0;
+      document.getElementById("composition-chart").style.background =
+        "conic-gradient(var(--teal) 0 " + marineShare + "%, var(--gold) " + marineShare + "% 100%)";
+      document.getElementById("composition-chart").setAttribute(
+        "aria-label",
+        "Diagram komposisi " + latest.year + ": laut " + number(marineShare, 1) + " persen, perairan umum daratan " + number(inlandShare, 1) + " persen"
+      );
+      document.getElementById("donut-label").textContent = latest.year + "\nproduksi";
+      document.getElementById("composition-legend").replaceChildren();
+      [
+        ["Perikanan laut", marine, marineShare, false],
+        ["Perairan umum daratan", inland, inlandShare, true]
+      ].forEach(([label, volume, share, gold]) => {
+        const item = document.createElement("div");
+        const swatch = document.createElement("i");
+        if (gold) swatch.className = "gold";
+        const text = document.createElement("span");
+        const strong = document.createElement("b");
+        strong.textContent = number(volume, 1) + " ton";
+        text.append(strong, document.createTextNode(number(share, 1) + "% dari produksi"));
+        item.append(swatch, text);
+        document.getElementById("composition-legend").appendChild(item);
+      });
+
+      const first = production[0];
+      const firstTotal = Number(first.total_volume_kg);
+      const latestTotal = Number(latest.total_volume_kg);
+      const change = firstTotal ? (latestTotal - firstTotal) / firstTotal * 100 : 0;
+      document.getElementById("production-story").textContent =
+        "Volume tercatat " + number(total, 1) + " ton pada " + latest.year + "; dibanding " + first.year + ", perubahan seri ini " + number(change, 1) + "%.";
+      document.getElementById("composition-story").textContent =
+        "Perikanan laut menyumbang " + number(marineShare, 1) + "% dari volume pada " + latest.year + ".";
+      document.getElementById("fishers-story").textContent =
+        "Jumlah nelayan laut yang tercatat pada " + latestFishers.observation_year + " adalah " + number(latestFishers.value) + " orang. Perubahan seri tidak otomatis menunjukkan produktivitas atau kondisi kerja.";
+
+      const districts = [...data.district]
+        .map(row => ({
+          name: row.region_name,
+          marine: Number(row.marine_volume_ton) || 0,
+          inland: Number(row.inland_volume_ton) || 0
+        }))
+        .sort((a, b) => (b.marine + b.inland) - (a.marine + a.inland))
+        .slice(0, 10);
+      const body = document.getElementById("district-rows");
+      body.replaceChildren();
+      districts.forEach(item => {
+        const row = document.createElement("tr");
+        addCell(row, item.name);
+        addCell(row, number(item.marine), "num");
+        addCell(row, number(item.inland), "num");
+        addCell(row, number(item.marine + item.inland), "num");
+        body.appendChild(row);
+      });
+      status.classList.add("ready");
+      status.querySelector("span").textContent = "Data publik tersedia • " + production[0].year + "–" + latest.year;
+    }
+
+    async function loadDatabaseData() {
+      const status = document.getElementById("database-status");
+      const metrics = document.getElementById("database-metrics");
+      const observationsNode = document.getElementById("database-observations");
+      const datasetsNode = document.getElementById("database-datasets");
+      const reportNode = document.getElementById("database-report");
+      try {
+        const responses = await Promise.all([
+          fetch("/public/summary"),
+          fetch("/public/datasets"),
+          fetch("/public/observations?limit=8")
+        ]);
+        const failed = responses.find(response => !response.ok);
+        if (failed) {
+          throw new Error(`Layanan database tidak tersedia (HTTP ${failed.status}).`);
+        }
+        if (responses.some(response => !(response.headers.get("content-type") || "").includes("application/json"))) {
+          throw new Error("Layanan database mengembalikan format yang tidak valid.");
+        }
+        const payloads = await Promise.all(responses.map(response => response.json()));
+        const summary = payloads[0];
+        const datasets = payloads[1];
+        const observations = payloads[2];
+        if (!Array.isArray(datasets) || !Array.isArray(observations)) {
+          throw new Error("Format data database tidak valid.");
+        }
+        [
+          [number(summary.datasets), "dataset tervalidasi"],
+          [number(summary.records), "rekaman data"],
+          [number(summary.observations), "observasi terstandardisasi"]
+        ].forEach(([value, label]) => {
+          const item = document.createElement("article");
+          item.className = "metric";
+          const strong = document.createElement("b");
+          strong.textContent = value;
+          const caption = document.createElement("span");
+          caption.textContent = label;
+          item.append(strong, caption);
+          metrics.appendChild(item);
+        });
+
+        observations.forEach(item => {
+          const row = document.createElement("tr");
+          const fields = Array.isArray(item)
+            ? {year: item[7], metric: item[9], region: item[5], value: item[10], unit: item[11], source: item[12]}
+            : item;
+          addCell(row, fields.year || fields.period_label || "—");
+          addCell(row, fields.metric || "—");
+          addCell(row, fields.region || fields.country || "—");
+          addCell(row, fields.value == null ? "—" : number(fields.value, 2), "num");
+          addCell(row, fields.unit || "—");
+          const sourceCell = document.createElement("td");
+          const sourceUrl = safeHttpUrl(fields.source_url);
+          if (sourceUrl) {
+            const link = document.createElement("a");
+            link.href = sourceUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Buka sumber";
+            sourceCell.appendChild(link);
+          } else {
+            sourceCell.textContent = "—";
+          }
+          row.appendChild(sourceCell);
+          observationsNode.appendChild(row);
+        });
+        if (!observations.length) {
+          const row = document.createElement("tr");
+          addCell(row, "—");
+          addCell(row, "Belum ada observasi tervalidasi");
+          observationsNode.appendChild(row);
+        }
+
+        datasets.slice(0, 8).forEach(item => {
+          const row = document.createElement("li");
+          const link = document.createElement("a");
+          const sourceUrl = safeHttpUrl(Array.isArray(item) ? item[3] : item.source_url);
+          const title = Array.isArray(item) ? item[1] : item.title;
+          if (sourceUrl) {
+            link.href = sourceUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+          link.textContent = title || "Dataset tanpa judul";
+          row.appendChild(link);
+          datasetsNode.appendChild(row);
+        });
+
+        status.textContent = "Terhubung ke database; daftar hanya memuat data tervalidasi.";
+        try {
+          const reportResponse = await fetch("/report/latest");
+          const report = await reportResponse.json();
+          if (reportResponse.ok) {
+            reportNode.textContent = report.ai_summary || "Laporan AI tersedia tanpa ringkasan teks.";
+          } else {
+            reportNode.textContent = reportResponse.status === 404
+              ? "Laporan AI belum diterbitkan."
+              : report.detail || "Laporan AI sementara tidak dapat dimuat.";
+          }
+        } catch {
+          reportNode.textContent = "Laporan AI sementara tidak dapat dimuat.";
+        }
+      } catch (error) {
+        status.textContent = "Data database tidak dapat dimuat: " + error.message;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderData(window.FISHERIES_DATA);
+      loadDatabaseData();
+    });
+
     const form = document.getElementById("search-form");
     const submit = document.getElementById("submit");
     const status = document.getElementById("status");
     const error = document.getElementById("error");
     const result = document.getElementById("result");
 
-    function add(container, tag, text) {
+    function addText(container, tag, text) {
       const node = document.createElement(tag);
       node.textContent = text;
       container.appendChild(node);
+    }
+
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+      } catch {
+        return "";
+      }
     }
 
     form.addEventListener("submit", async event => {
@@ -78,7 +896,7 @@
       result.style.display = "none";
       result.replaceChildren();
       try {
-        const response = await fetch(API_BASE + "/search", {
+        const response = await fetch("/search", {
           method: "POST",
           headers: {"Content-Type":"application/json"},
           body: JSON.stringify({
@@ -86,25 +904,29 @@
             region: document.getElementById("region").value
           })
         });
+        if (!response.ok) throw new Error(`Layanan pencarian tidak tersedia (HTTP ${response.status}).`);
+        if (!(response.headers.get("content-type") || "").includes("application/json")) {
+          throw new Error("Layanan pencarian mengembalikan format yang tidak valid.");
+        }
         const payload = await response.json();
-        if (!response.ok) throw new Error(payload.detail || "Pencarian gagal.");
         const answer = payload.answer || {};
-        add(result, "h2", "Hasil Pencarian AI");
+        addText(result, "h2", "Hasil Pencarian AI");
         ["summary","analysis","correlation","policy_analysis","conclusion","recommendation"].forEach(key => {
-          add(result, "h3", key.replaceAll("_"," "));
-          add(result, "p", answer[key] || "Tidak tersedia.");
+          addText(result, "h3", key.replaceAll("_", " "));
+          addText(result, "p", answer[key] || "Tidak tersedia.");
         });
         if (Array.isArray(answer.sources) && answer.sources.length) {
-          add(result, "h3", "Sumber");
+          addText(result, "h3", "Sumber");
           const list = document.createElement("ul");
           answer.sources.forEach(source => {
-            if (!source.url) return;
+            const url = safeHttpUrl(source.url);
+            if (!url) return;
             const item = document.createElement("li");
             const link = document.createElement("a");
-            link.href = source.url;
+            link.href = url;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
-            link.textContent = source.title || source.url;
+            link.textContent = source.title || url;
             item.appendChild(link);
             list.appendChild(item);
           });

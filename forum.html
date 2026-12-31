@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Forum diskusi data, penelitian, dan kebijakan perikanan Fisheries AI.">
+  <title>Forum Komunitas | Fisheries AI</title>
+  <script src="./site.js" defer></script>
+  <style>
+    :root{--navy:#052f49;--teal:#008f95;--gold:#ffc857;--ink:#12364a;--muted:#66808f;--paper:#f3fafb;--line:#dcecef}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--paper);color:var(--ink)}
+    .nav{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding:9px 12px;background:#052f49}
+    .nav a{display:flex;flex:0 0 auto;align-items:center;min-height:42px;padding:9px 16px;border-radius:999px;text-decoration:none;font-weight:700;color:#fff}
+    .nav a.active{background:var(--gold);color:var(--navy)}
+    .nav-group{position:relative;display:flex;align-items:center}.nav-group summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:9px 16px;border-radius:999px;color:#fff;cursor:pointer;font-weight:700;list-style:none}.nav-group summary::-webkit-details-marker{display:none}.nav-group summary:after{content:"+";color:var(--gold)}.nav-group[open] summary:after{content:"-"}.nav-group summary:hover,.nav-group summary:focus-visible{background:#ffffff22}
+    .nav-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:10;display:none;width:250px;max-width:calc(100vw - 28px);padding:8px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 14px 34px #052f4940}.nav-group[open] .nav-menu{display:grid;gap:3px}.nav-menu strong{padding:8px 10px 3px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}.nav .nav-menu a{width:100%;min-height:36px;padding:8px 10px;border-radius:8px;color:var(--navy);font-size:13px}.nav .nav-menu a:hover,.nav .nav-menu a:focus-visible{background:#e8f5f5}.nav-menu-status{grid-column:1/-1;margin:4px 8px 6px;color:var(--muted);font-size:11px;line-height:1.4}.nav-menu-status[data-state="error"]{color:#8b5b19}
+    main{max-width:1120px;margin:20px auto 60px;padding:0 14px}
+    .hero,.card{border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 8px 24px #12364a0c}
+    .hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:center;padding:28px;color:#fff;background:linear-gradient(120deg,#052f49,#087b88 60%,#10aeb2)}
+    .hero-copy{min-width:0}.hero-logo{grid-column:2;grid-row:1;width:210px;height:210px;object-fit:contain;filter:drop-shadow(0 14px 18px #001d2a66);animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) rotate(1deg)}}
+    .hero h1{margin:0 0 8px;font-size:clamp(28px,4vw,42px)}
+    .hero p{max-width:720px;margin:0;line-height:1.6}
+    .discord,.facebook-share{display:inline-block;margin:16px 6px 0 0;padding:11px 15px;border-radius:10px;background:#fff;text-decoration:none;font-weight:700}.discord{color:#5865f2}.facebook-share{color:#1877f2}
+    .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,.6fr);gap:14px;margin-top:14px;align-items:start}
+    .card{padding:20px}.card h2{margin:0 0 12px;color:#0b4f6b}
+    .compose,.reply-form{display:grid;gap:9px}
+    input,textarea,button{width:100%;border:1px solid #b8d5dc;border-radius:9px;padding:11px;font:inherit}
+    textarea{min-height:110px;resize:vertical}
+    button{border:0;background:var(--teal);color:#fff;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}
+    .terms{margin:0 0 14px;padding:12px;border-radius:12px;background:#eef8f9;line-height:1.55}
+    .terms summary{cursor:pointer;font-weight:700}
+    .terms li{margin:7px 0}
+    .accept{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-weight:700}
+    .accept input{width:auto;margin-top:4px}
+    .error,.status{display:none;margin:12px 0;padding:12px;border-radius:9px}
+    .error{border-left:4px solid #a33;background:#fff1f1;color:#672222}
+    .status{background:#eef8f9;color:#315d68}
+    .thread{margin-top:12px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff}
+    .thread h3{margin:0 0 5px;color:#0b4f6b}
+    .topic-badge{display:inline-block;margin-bottom:8px;padding:4px 9px;border-radius:999px;background:#e4f5f4;color:#087e89;font-size:12px;font-weight:700}
+    .theme-filter{margin:0 0 12px}
+    .meta{font-size:12px;color:var(--muted)}
+    .body{margin:10px 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .reply{margin:9px 0 0 12px;padding:10px;border-left:3px solid #78bac3;background:#f7fbfc}
+    .reply-form{grid-template-columns:minmax(100px,.5fr) 1.5fr auto;margin-top:12px}
+    .reply-form input,.reply-form button{min-width:0}
+    .side-note{color:var(--muted);font-size:14px;line-height:1.6}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.reply-form{grid-template-columns:1fr}.nav a{padding:8px 10px;font-size:13px}.nav-group summary{min-height:40px;padding:8px 10px;font-size:13px}.nav-group[open]{flex-basis:100%}.nav-group[open] .nav-menu{position:static;width:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none}.nav-menu strong{grid-column:1/-1}.hero{grid-template-columns:1fr;text-align:center}.hero-copy{grid-row:2}.hero-logo{grid-column:1;grid-row:1;width:160px;height:160px;margin:auto}}
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Navigasi utama">
+    <a href="./">Beranda</a>
+    <details class="nav-group" open>
+      <summary>Kelompok Data</summary>
+      <div class="nav-menu">
+        <strong>Statistik perikanan</strong>
+        <a href="./#data">Ringkasan statistik</a>
+        <a href="./#produksi">Produksi</a>
+        <a href="./#nilai">Nilai produksi</a>
+        <a href="./#nelayan">Nelayan</a>
+        <a href="./#wilayah">Wilayah</a>
+        <strong>Data &amp; rujukan</strong>
+        <a href="./#database">Data database</a>
+        <a href="./#hukum">Dasar hukum</a>
+        <a href="./#lainnya">Sumber lainnya</a>
+        <p class="nav-menu-status" data-menu-status role="status" aria-live="polite">Menghubungkan menu ke database...</p>
+      </div>
+    </details>
+    <a href="./#pencarian">Pencarian AI</a>
+    <a href="./#postingan">Postingan</a>
+    <a href="./dashboard.html">Dashboard</a>
+    <a class="active" href="./forum.html">Forum</a>
+  </nav>
+  <main>
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Forum Komunitas Fisheries AI</h1>
+        <p>Bagikan pertanyaan dan wawasan tentang perikanan tangkap, budidaya, pengolahan, konservasi laut, kebijakan, dan riset. Setiap topik dapat ditanggapi dan dibalas kembali dalam tanya jawab dua arah.</p>
+        <a class="discord" href="https://discord.gg/rvCpTqZzB" target="_blank" rel="noopener noreferrer">Gabung ke Discord</a>
+        <a class="facebook-share" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffisheries-ai.my.id%2Fforum.html" target="_blank" rel="noopener noreferrer">Bagikan forum di Facebook ↗</a>
+      </div>
+      <img class="hero-logo" src="./assets/bang-ikan.png" alt="Maskot Bang Ikan">
+    </header>
+    <div class="layout">
+      <section class="card" aria-labelledby="topics-heading">
+        <h2 id="topics-heading">Diskusi komunitas</h2>
+        <details class="terms" open>
+          <summary>Syarat dan Ketentuan Forum</summary>
+          <ul>
+            <li>Bersikap sopan dan hormati anggota lain; dilarang melakukan pelecehan, diskriminasi, atau menyebarkan kebencian.</li>
+            <li>Patuhi peraturan perundang-undangan yang berlaku. Jangan membagikan konten melanggar hukum, ancaman, atau ajakan melakukan tindakan ilegal.</li>
+            <li>Sertakan sumber tepercaya untuk klaim data dan bedakan fakta terverifikasi dari opini atau perkiraan.</li>
+            <li>Lindungi privasi: jangan membagikan data pribadi, informasi rahasia, atau kredensial; hindari spam dan promosi tanpa izin.</li>
+            <li>Hormati hak cipta dan lisensi data; cantumkan atribusi sumber saat membagikan materi.</li>
+            <li>Moderator dapat menghapus konten atau membatasi akses yang melanggar aturan komunitas.</li>
+          </ul>
+          <label class="accept"><input id="terms-accepted" type="checkbox"> Saya telah membaca dan menyetujui syarat dan ketentuan forum.</label>
+        </details>
+        <label class="theme-filter">Pilih tema diskusi
+          <select id="theme-filter" aria-label="Filter tema diskusi">
+            <option value="all">Semua tema</option>
+            <option>Perikanan Tangkap</option>
+            <option>Budidaya</option>
+            <option>Pengolahan &amp; Pemasaran</option>
+            <option>Kelautan &amp; Konservasi</option>
+            <option>Kebijakan &amp; Regulasi</option>
+            <option>Teknologi &amp; Riset</option>
+            <option>Umum</option>
+          </select>
+        </label>
+        <form id="thread-form" class="compose">
+          <select id="topic" required aria-label="Tema diskusi">
+            <option>Perikanan Tangkap</option>
+            <option>Budidaya</option>
+            <option>Pengolahan &amp; Pemasaran</option>
+            <option>Kelautan &amp; Konservasi</option>
+            <option>Kebijakan &amp; Regulasi</option>
+            <option>Teknologi &amp; Riset</option>
+          </select>
+          <input id="author" maxlength="80" minlength="2" required placeholder="Nama Anda" aria-label="Nama Anda">
+          <input id="title" maxlength="130" minlength="3" required placeholder="Judul diskusi" aria-label="Judul diskusi">
+          <textarea id="body" maxlength="3000" minlength="3" required placeholder="Tulis topik atau pertanyaan. Sertakan tautan sumber bila ada." aria-label="Isi diskusi"></textarea>
+          <button id="submit-thread" type="submit">Publikasikan Topik</button>
+        </form>
+        <div id="forum-error" class="error" role="alert"></div>
+        <div id="forum-status" class="status" role="status" aria-live="polite">Memuat diskusi...</div>
+        <div id="threads" aria-live="polite"></div>
+      </section>
+      <aside class="card">
+        <h2>Terhubung dengan komunitas</h2>
+        <p class="side-note">Diskusi dibuka untuk berbagi pengetahuan dan sumber perikanan yang dapat diverifikasi. Untuk percakapan langsung, bergabung ke server Discord resmi.</p>
+        <a class="discord" href="https://discord.gg/rvCpTqZzB" target="_blank" rel="noopener noreferrer">Buka Discord</a>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const threads = document.getElementById("threads");
+    const errorBox = document.getElementById("forum-error");
+    const statusBox = document.getElementById("forum-status");
+    const threadForm = document.getElementById("thread-form");
+    const submitThread = document.getElementById("submit-thread");
+    const termsAccepted = document.getElementById("terms-accepted");
+    const themeFilter = document.getElementById("theme-filter");
+    const categories = [
+      "Perikanan Tangkap",
+      "Budidaya",
+      "Pengolahan & Pemasaran",
+      "Kelautan & Konservasi",
+      "Kebijakan & Regulasi",
+      "Teknologi & Riset"
+    ];
+    let allThreads = [];
+
+    function textNode(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = text || "";
+      return node;
+    }
+
+    async function apiRequest(path, options) {
+      const response = await fetch(path, options);
+      if (!response.ok) throw new Error(`Permintaan forum gagal (HTTP ${response.status}).`);
+      if (!(response.headers.get("content-type") || "").includes("application/json")) {
+        throw new Error("Layanan forum mengembalikan format yang tidak valid.");
+      }
+      const payload = await response.json();
+      return payload;
+    }
+
+    function createReplyForm(thread) {
+      const form = document.createElement("form");
+      form.className = "reply-form";
+      const author = document.createElement("input");
+      author.required = true;
+      author.minLength = 2;
+      author.maxLength = 80;
+      author.placeholder = "Nama Anda";
+      author.setAttribute("aria-label", "Nama untuk balasan");
+      const body = document.createElement("input");
+      body.required = true;
+      body.minLength = 2;
+      body.maxLength = 2000;
+      body.placeholder = "Tulis balasan";
+      body.setAttribute("aria-label", "Isi balasan");
+      const button = document.createElement("button");
+      button.type = "submit";
+      button.textContent = "Balas";
+      form.append(author, body, button);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!termsAccepted.checked) {
+          errorBox.textContent = "Baca dan setujui syarat dan ketentuan forum sebelum mengirim balasan.";
+          errorBox.style.display = "block";
+          return;
+        }
+        button.disabled = true;
+        errorBox.style.display = "none";
+        try {
+          await apiRequest("/forum/threads/" + encodeURIComponent(thread.thread_id) + "/replies", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({author_name: author.value, body: body.value})
+          });
+          await loadThreads();
+        } catch (error) {
+          errorBox.textContent = error.message;
+          errorBox.style.display = "block";
+        } finally {
+          button.disabled = false;
+        }
+      });
+      return form;
+    }
+
+    function threadTopic(title) {
+      const match = /^\[([^\]]+)\]\s*/.exec(title || "");
+      return match && categories.includes(match[1])
+        ? {category: match[1], title: title.slice(match[0].length)}
+        : {category: "Umum", title: title || "Topik tanpa judul"};
+    }
+
+    function renderThreads(items) {
+      threads.replaceChildren();
+      const visibleThreads = items.filter(thread => {
+        const topic = threadTopic(thread.title);
+        return themeFilter.value === "all" || topic.category === themeFilter.value;
+      });
+      if (!visibleThreads.length) {
+        threads.appendChild(textNode("p", "side-note", "Belum ada topik untuk tema ini. Mulai diskusi baru atau pilih tema lain."));
+        return;
+      }
+      visibleThreads.forEach(thread => {
+        const topic = threadTopic(thread.title);
+        const card = document.createElement("article");
+        card.className = "thread";
+        card.appendChild(textNode("span", "topic-badge", topic.category));
+        card.appendChild(textNode("h3", "", topic.title));
+        card.appendChild(textNode("div", "meta", "oleh " + thread.author_name));
+        card.appendChild(textNode("div", "body", thread.body));
+        (thread.replies || []).forEach(reply => {
+          const item = document.createElement("div");
+          item.className = "reply";
+          item.appendChild(textNode("div", "meta", "Balasan oleh " + reply.author_name));
+          item.appendChild(textNode("div", "body", reply.body));
+          card.appendChild(item);
+        });
+        card.appendChild(createReplyForm(thread));
+        threads.appendChild(card);
+      });
+    }
+
+    async function loadThreads() {
+      errorBox.style.display = "none";
+      statusBox.textContent = "Memuat diskusi...";
+      statusBox.style.display = "block";
+      try {
+        const payload = await apiRequest("/forum/threads");
+        if (!Array.isArray(payload.threads)) throw new Error("Format daftar diskusi tidak valid.");
+        allThreads = payload.threads;
+        renderThreads(allThreads);
+        statusBox.textContent = "Diskusi terbaru telah dimuat.";
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.style.display = "block";
+        statusBox.style.display = "none";
+      }
+    }
+
+    threadForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!termsAccepted.checked) {
+        errorBox.textContent = "Baca dan setujui syarat dan ketentuan forum sebelum memulai diskusi.";
+        errorBox.style.display = "block";
+        return;
+      }
+      submitThread.disabled = true;
+      errorBox.style.display = "none";
+      try {
+        await apiRequest("/forum/threads", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            author_name: document.getElementById("author").value,
+            title: "[" + document.getElementById("topic").value + "] " + document.getElementById("title").value,
+            body: document.getElementById("body").value
+          })
+        });
+        threadForm.reset();
+        await loadThreads();
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.style.display = "block";
+      } finally {
+        submitThread.disabled = false;
+      }
+    });
+
+    themeFilter.addEventListener("change", () => renderThreads(allThreads));
+    loadThreads();
+  </script>
+</body>
+</html>
